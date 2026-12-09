@@ -1,0 +1,21 @@
+{
+  "text": "PAGOS A PROVEEDORES · OVEJA\nPreparado el 2026-10-16\n\nProveedor ficticio QA\nRUT: 761111111\n• Factura 00042 · pagar $10.000 · saldo $10.000 · Vencimiento: 30/01/2026 · vencida hace 259 días\nSubtotal a pagar: $10.000\nBanco: Banco QA\nTipo de cuenta: Corriente\nCuenta: 000123\nTitular: Titular QA\nRUT titular: 761111111\n\nTOTAL A PAGAR: $10.000\nAl realizar los pagos, enviar los comprobantes indicando el proveedor y folio.\nResumen para coordinar pagos; confirma los datos de transferencia antes de pagar.",
+  "total": 10000,
+  "count": 1,
+  "summary": "Hola. Comparto el listado de pagos propuestos para la semana del 12/10/2026 al 18/10/2026:\n1 proveedor(es) · 1 factura(s)\nTOTAL A PAGAR: $10.000\n\nEnviaré un mensaje por proveedor para marcar cada pago con ✅ y adjuntar su comprobante.",
+  "messages": [
+    {
+      "supplier_id": 1,
+      "supplier_name": "Proveedor ficticio QA",
+      "total": 10000,
+      "count": 1,
+      "invoice_ids": [
+        1
+      ],
+      "text": "*Proveedor ficticio QA*\nSemana del 12/10/2026 al 18/10/2026\nDía de pago: Por definir\n*Total a pagar: $10.000*\n\nFacturas incluidas:\n• Factura 00042 · pagar $10.000 · Vencimiento: 30/01/2026 · vencida hace 259 días",
+      "text_with_bank": "*Proveedor ficticio QA*\nSemana del 12/10/2026 al 18/10/2026\nDía de pago: Por definir\n*Total a pagar: $10.000*\n\nFacturas incluidas:\n• Factura 00042 · pagar $10.000 · Vencimiento: 30/01/2026 · vencida hace 259 días\n\nDatos de transferencia:\nRUT proveedor: 761111111\nBanco: Banco QA\nTipo de cuenta: Corriente\nCuenta: 000123\nTitular: Titular QA\nRUT titular: 761111111"
+    }
+  ],
+  "week_start": "2026-10-12",
+  "week_end": "2026-10-18"
+}

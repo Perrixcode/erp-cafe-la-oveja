@@ -56,6 +56,9 @@ def normalize(payload,scope,product_ids):
         result.append(value)
     return result
 
+from erp.delivery_dispatch import capture as capture_dispatch_sources
+
+
 class Inbox:
     def __init__(self,path):
         self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
@@ -63,6 +66,9 @@ class Inbox:
             db.executescript('''CREATE TABLE IF NOT EXISTS received_orders(
                 source_key TEXT PRIMARY KEY, payload_json TEXT NOT NULL, digest TEXT NOT NULL,
                 first_seen TEXT NOT NULL,last_seen TEXT NOT NULL,version INTEGER NOT NULL);
+                CREATE TABLE IF NOT EXISTS dispatch_open_sources(
+                source_key TEXT PRIMARY KEY, first_seen TEXT NOT NULL, restaurant TEXT NOT NULL,
+                local TEXT NOT NULL, active INTEGER NOT NULL);
                 CREATE TABLE IF NOT EXISTS received_history(
                 id INTEGER PRIMARY KEY,source_key TEXT NOT NULL,digest TEXT NOT NULL,payload_json TEXT NOT NULL,observed_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS reader_status(id INTEGER PRIMARY KEY CHECK(id=1),payload_json TEXT NOT NULL);
@@ -175,6 +181,7 @@ class Inbox:
         created=changed=0;observed=stamp()
         with closing(sqlite3.connect(self.path)) as db,db:
             db.execute('BEGIN IMMEDIATE')
+            capture_dispatch_sources(db, payload, scope, observed)
             for row in rows:
                 encoded=canonical(row);digest=hashlib.sha256(encoded.encode()).hexdigest()
                 prior=db.execute('SELECT digest FROM received_orders WHERE source_key=?',(row['key'],)).fetchone()

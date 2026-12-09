@@ -64,6 +64,8 @@ def handler_for(store, data_root=None, public_origin=None, transport=BaseHTTPReq
             raise ValueError('Configure an exact HTTPS origin without path.')
     partners = PartnerAuth(reader_path.parent/'partner-auth.sqlite3')
     from erp import cash_bags, cash_control, cash_closures
+    from erp import delivery_dispatch
+    delivery_dispatch.initialize(store)
     cash_bags.initialize(store)
     cash_control.initialize(store)
     cash_closures.initialize(store)
@@ -206,6 +208,12 @@ def handler_for(store, data_root=None, public_origin=None, transport=BaseHTTPReq
             if path.startswith('/api/delivery/'):
                 from erp import delivery_finance
                 account=partners.require(self.headers.get('Cookie'))
+                if path=='/api/delivery/dispatch' and self.command=='GET':
+                    return self.send(200,delivery_dispatch.board(store,reader_path))
+                if path=='/api/delivery/kitchen-time' and self.command=='POST':
+                    return self.send(200,delivery_dispatch.change_minutes(store,self.body().get('minutes')))
+                if path=='/api/delivery/dispatch-mode' and self.command=='POST':
+                    return self.send(200,delivery_dispatch.classify(store,reader_path,self.body()))
                 if self.command=='POST' and path=='/api/delivery/adjustments':
                     from erp import delivery_adjustments
                     return self.send(200,delivery_adjustments.create(store,self.body(),account['username']))

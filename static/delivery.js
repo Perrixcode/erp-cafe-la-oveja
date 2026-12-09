@@ -53,3 +53,71 @@ window.OvejaFees=(()=>{
   document.addEventListener('submit',event=>{if(event.target.id!=='fees-filter')return;event.preventDefault();if(busy)return;const value=event.target.elements.month.value;if(value!==month){month=value;snapshot=null;opened.clear();}load(true);rememberView();});
   return {enter,leave,reset,get month(){return month;}};
 })();
+
+document.addEventListener('DOMContentLoaded', () => {
+  const panel = document.getElementById('dispatch-planning');
+  const form = document.getElementById('dispatch-kitchen');
+  const status = document.getElementById('dispatch-status');
+  const orders = document.getElementById('dispatch-orders');
+  const clock = new Intl.DateTimeFormat('es-CL', {dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Santiago'});
+  const modes = {review: 'Por clasificar', immediate: 'Reparto inmediato', scheduled: 'Reparto programado', pickup: 'Retiro u otra modalidad'};
+  let revision = 0;
+
+  function orderRow(order) {
+    const row = document.createElement('form');
+    const label = document.createElement('strong');
+    label.textContent = 'Comanda ' + order.order_id + ' · ' +
+      (order.departure ? 'Salida ' + clock.format(new Date(order.departure)) :
+       order.mode === 'scheduled' ? 'Pendiente de horario' : modes[order.mode]);
+    const mode = document.createElement('select');
+    mode.setAttribute('aria-label', 'Modalidad de la comanda ' + order.order_id);
+    Object.entries(modes).forEach(([value, name]) => mode.add(new Option(name, value)));
+    mode.value = order.mode;
+    const time = document.createElement('input');
+    time.type = 'datetime-local';
+    time.setAttribute('aria-label', 'Hora de entrega en la zona horaria de este dispositivo');
+    if (order.promised_at) {
+      const date = new Date(order.promised_at);
+      time.value = new Date(date.getTime() - date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    }
+    const timeLabel = document.createElement('label');
+    timeLabel.append('Entrega (' + Intl.DateTimeFormat().resolvedOptions().timeZone + ') ', time);
+    const toggleTime = () => { timeLabel.hidden = mode.value !== 'scheduled'; };
+    mode.addEventListener('change', toggleTime);
+    toggleTime();
+    const save = document.createElement('button');
+    save.textContent = 'Guardar comanda';
+    row.append(label, ' ', mode, ' ', timeLabel, ' ', save);
+    row.addEventListener('submit', async event => {
+      event.preventDefault();
+      save.disabled = true;
+      try {
+        const promised = mode.value === 'scheduled' && time.value ? new Date(time.value).toISOString() : null;
+        await api('/api/delivery/dispatch-mode', 'POST', {source_key: order.source_key, mode: mode.value, promised_at: promised});
+        await loadBoard();
+      } catch (error) { status.textContent = error.message; }
+      finally { save.disabled = false; }
+    });
+    return row;
+  }
+
+  async function loadBoard() {
+    const request = ++revision;
+    try {
+      const data = await api('/api/delivery/dispatch');
+      if (request !== revision) return;
+      form.elements.minutes.value = data.minutes;
+      orders.replaceChildren(...data.orders.map(orderRow));
+      status.textContent = data.orders.length + ' comandas en la última lectura.';
+    } catch (error) { if (request === revision) status.textContent = error.message; }
+  }
+  panel.addEventListener('toggle', () => { if (panel.open) loadBoard(); });
+  document.getElementById('dispatch-refresh').addEventListener('click', loadBoard);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    try {
+      await api('/api/delivery/kitchen-time', 'POST', {minutes: form.elements.minutes.valueAsNumber});
+      await loadBoard();
+    } catch (error) { status.textContent = error.message; }
+  });
+});
