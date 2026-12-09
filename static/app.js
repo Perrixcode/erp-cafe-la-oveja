@@ -36,46 +36,30 @@ if(state.module==='cash'&&initialView.has('bag'))state.moduleSection='Entregas';
 if(state.module==='suppliers'&&['Pagos','Comprobantes','Programación semanal de pagos'].includes(initialView.get('section')))state.moduleSection='Facturas';
 if(state.module==='catalog'&&initialView.get('section')==='Proveedores'){state.module='suppliers';state.moduleSection='Proveedores';}
 const navigationAreas=[
-  {name:'Pedidos y despacho',modules:['cakes','delivery']},
-  {name:'Caja y conciliación',modules:['cash','transfers']},
-  {name:'Compras',modules:['suppliers']},
-  {name:'Producción y equipo',modules:['production','tasks','documents']}
+  {id:'sales',name:'Ventas y entregas',icon:'↗',modules:['cakes','delivery','customers']},
+  {id:'operations',name:'Inventario y producción',icon:'▤',modules:['inventory','catalog','production','maintenance']},
+  {id:'finance',name:'Finanzas y reportes',icon:'⇄',modules:['cash','transfers','costs','reports']},
+  {id:'team',name:'Equipo y documentos',icon:'♧',modules:['people','tasks','shifts','attendance','documents']}
 ];
-const plannedModules=['customers','inventory','catalog','maintenance','costs','reports','people','shifts','attendance'];
-const moduleLabels={cakes:'Tortas enteras',delivery:'Repartos',cash:'Control de caja',transfers:'Transferencias',suppliers:'Compras y proveedores',production:'Producción',tasks:'Tareas',documents:'Documentos'};
-const primaryModuleSections={
-  suppliers:['Panel principal','Facturas','Cuentas corrientes','Proveedores','Pedidos y recepción'],
-  delivery:['Registro de repartos','Montos diarios','Conciliación de repartos','Liquidación de repartidores'],
-  transfers:['Transferencias del local','Cierres diarios','Estado del bot'],
-  production:['Fichas técnicas'],
-  documents:['Salón','Formatos','Checklists']
-};
-const sectionLabels={suppliers:{Dashboard:'Indicadores de compras y pagos','Panel principal':'Resumen de abastecimiento'}};
 function navIcon(key){
   const paths={home:'M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9',suppliers:'M3 4h2l3 12h10l3-8H6M9 21h.01M18 21h.01',sales:'M4 5h16v14H4zM8 9h8M8 13h5',operations:'M3 7l9-4 9 4v13H3zM8 20v-8h8v8',finance:'M4 4h16v16H4zM8 16v-3M12 16V8M16 16v-5',team:'M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 8a3 3 0 0 1 0 6M22 21v-3a4 4 0 0 0-3-4',default:'M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h6'};
   return `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]||paths.default}"/></svg>`;
 }
-function moduleLabel(key){return moduleLabels[key]||modules[key].name;}
-function navigationModuleButton(key){
-  const active=state.module===key;
-  return `<button type="button" class="module-tab ${active?'selected':''}" data-module="${key}"${active?' aria-current="page"':''}>${navIcon(key)}<span>${escapeHTML(moduleLabel(key))}</span></button>`;
-}
-function renderNavigation(){
-  const isPlanned=plannedModules.includes(state.module);
-  const group=area=>`<section class="oveja-nav-group" aria-label="${escapeHTML(area.name)}"><h2>${escapeHTML(area.name)}</h2>${area.modules.map(navigationModuleButton).join('')}</section>`;
-  const menu=navigationModuleButton('home')+navigationAreas.map(group).join('')+
-    `<details class="oveja-nav-planned"${isPlanned?' open':''}><summary>Módulos en preparación</summary>${plannedModules.map(navigationModuleButton).join('')}</details>`;
-  $('#module-sidebar').innerHTML=`<div class="navigation-context"><a href="/" class="context-brand" aria-label="ERP Oveja, inicio">OVEJA<span>Gestión del café</span></a>${menu}</div>`;
-  $('#module-mobile').innerHTML=`<details><summary>${navIcon(state.module)}<span>${escapeHTML(moduleLabel(state.module))}</span><small>Módulos</small></summary><div class="module-mobile-options">${menu}</div></details>`;
-}
-function renderModuleSections(module){
-  const primary=(primaryModuleSections[state.module]||module.sections).filter(section=>module.sections.includes(section));
-  const rest=module.sections.filter(section=>!primary.includes(section));
-  const selected=state.moduleSection;
-  const label=section=>sectionLabels[state.module]?.[section]||section;
-  const button=section=>`<button type="button" class="${section===selected?'selected':''}" data-module-section="${escapeHTML(section)}"${section===selected?' aria-current="page"':''}>${escapeHTML(label(section))}</button>`;
-  const extra=rest.length?`<details class="oveja-more oveja-more-sections"><summary class="button secondary"${rest.includes(selected)?' data-current="true"':''}>${rest.includes(selected)?escapeHTML(label(selected)):'Más secciones'}</summary><div class="oveja-more-list">${rest.map(button).join('')}</div></details>`:'';
-  $('#module-subtabs').innerHTML=primary.map(button).join('')+extra;
+const navigationModuleButton=key=>{const value=modules[key];return `<button type="button" class="module-tab ${state.module===key?'selected':''}" data-module="${key}" aria-current="${state.module===key?'page':'false'}">${navIcon(key)}<span>${escapeHTML(value.name)}</span>${!['home','cakes','transfers','delivery','suppliers','tasks','documents','cash'].includes(key)?'<small>En preparación</small>':''}</button>`;};
+let renderedNavigationModule='', navigationArea='';
+function renderNavigation(moduleButton){
+  const currentArea=navigationAreas.find(area=>area.modules.includes(state.module))?.id||state.module;
+  if(renderedNavigationModule!==state.module||!navigationArea)navigationArea=currentArea;
+  const rail=[{id:'home',name:'Inicio'},{id:'sales',name:'Ventas y entregas'},{id:'suppliers',name:'Compras y proveedores'},...navigationAreas.slice(1)];
+  const area=navigationAreas.find(area=>area.id===navigationArea);
+  const keys=area?.modules||[navigationArea];
+  const section=modules[state.module].sections.includes(state.moduleSection)?state.moduleSection:modules[state.module].sections[0];
+  const sections=key=>key===state.module?`<div class="context-sections" aria-label="Secciones de ${escapeHTML(modules[key].name)}">${modules[key].sections.map(value=>`<button type="button" data-module-section="${escapeHTML(value)}" aria-current="${value===section?'page':'false'}">${escapeHTML(value)}</button>`).join('')}</div>`:'';
+  $('#module-sidebar').innerHTML=`<div class="navigation-rail" aria-label="Áreas de trabajo">${rail.map(item=>`<button type="button" data-nav-area="${item.id}" aria-label="${item.name}" title="${item.name}" aria-pressed="${item.id===navigationArea}" class="rail-button">${navIcon(item.id)}<span class="rail-tooltip">${item.name}</span></button>`).join('')}</div><div class="navigation-context"><a href="/" class="context-brand" aria-label="OVEJA, inicio">OVEJA<span>Gestión</span></a><div class="context-caption">${escapeHTML(area?.name||modules[navigationArea].name)}</div>${keys.map(key=>moduleButton(key)+sections(key)).join('')}<div class="context-footer">ERP · Cocina y Café</div></div>`;
+  const mobile=$('#module-mobile'),open=mobile.querySelector(':scope > details')?.open;
+  const group=area=>`<details class="module-area" ${area.modules.includes(state.module)?'open':''}><summary>${navIcon(area.id)}<span>${escapeHTML(area.name)}</span><span class="module-chevron" aria-hidden="true">›</span></summary><div class="module-area-children">${area.modules.map(moduleButton).join('')}</div></details>`;
+  mobile.innerHTML=`<details ${open?'open':''}><summary>${navIcon(currentArea)}<span>${escapeHTML(modules[state.module].name)}</span><small>Cambiar área</small></summary><div class="module-mobile-options">${moduleButton('home')+group(navigationAreas[0])+moduleButton('suppliers')+navigationAreas.slice(1).map(group).join('')}</div></details>`;
+  renderedNavigationModule=state.module;
 }
 for (const key of ['date','end']) if (/^\d{4}-\d{2}-\d{2}$/.test(initialView.get(key)||'')) state[key]=initialView.get(key);
 $('#record-scope').value=state.scope; $('#period').value=state.period; $('#end-date').value=state.end;
@@ -255,10 +239,10 @@ function renderModules() {
   if(!showChat)window.OvejaChat?.leave();
   const showFees=state.module==='delivery'&&['','Montos diarios','Tarifas de reparto'].includes(state.moduleSection);
   if(!showFees)window.OvejaFees?.leave();
-  renderNavigation();
+  renderNavigation(navigationModuleButton);
   $('#tortas-workspace').classList.toggle('hidden',state.module!=='cakes');
   $('#module-placeholder').classList.toggle('hidden',state.module==='cakes');
-  $('#breadcrumb-module').textContent=moduleLabel(state.module);
+  $('#breadcrumb-module').textContent=module.name;
   $('#home-workspace').classList.add('hidden');$('#supplier-opening-workspace').classList.add('hidden');
   $('#transfer-workspace').classList.add('hidden');
   $('#documents-workspace').classList.add('hidden');
@@ -267,7 +251,7 @@ function renderModules() {
   if(state.module==='cakes')return;
   if(state.module==='home'){renderHome();return;}
   if(!module.sections.includes(state.moduleSection))state.moduleSection=module.sections[0]||module.name;
-  $('#module-title').textContent=state.module==='suppliers'?(sectionLabels.suppliers[state.moduleSection]||state.moduleSection):moduleLabel(state.module);
+  $('#module-title').textContent=state.module==='suppliers'?state.moduleSection:module.name;
   $('#module-placeholder .module-subtitle').textContent=module.proposed?'Módulo sugerido · alcance por definir.':'Estructura preparada · datos e integración pendientes.';
   $('#module-section-title').textContent=state.moduleSection;
   if(state.module==='cash'){
@@ -331,26 +315,23 @@ function renderModules() {
     $('#module-placeholder .module-subtitle').textContent='Tarifas de reparto por día y acumulado mensual.';
     window.OvejaFees?.enter();
   }
-  renderModuleSections(module);
+  $('#module-subtabs').innerHTML=module.sections.map(section=>`<button class="${section===state.moduleSection?'selected':''}" data-module-section="${escapeHTML(section)}" aria-pressed="${section===state.moduleSection}">${escapeHTML(section)}</button>`).join('');
 }
 document.addEventListener('click',event=>{
+  const areaButton=event.target.closest('[data-nav-area]');
+  if(areaButton&&state.user){
+    const key=areaButton.dataset.navArea;
+    if(key==='home'||key==='suppliers'){state.module=key;state.moduleSection='';renderModules();rememberView();}
+    else{navigationArea=key;renderNavigation(navigationModuleButton);$('#module-sidebar .navigation-context .module-tab')?.focus();}
+    return;
+  }
   const moduleButton=event.target.closest('[data-module]');
   const sectionButton=event.target.closest('[data-module-section]');
   if(!state.user || (!moduleButton&&!sectionButton))return;
-  const fromMobile=!!event.target.closest('#module-mobile');
-  if(moduleButton){
-    const key=moduleButton.dataset.module;
-    if(!Object.hasOwn(modules,key))return;
-    if(state.module===key){if(fromMobile){const menu=$('#module-mobile > details');menu.open=false;menu.querySelector('summary')?.focus();}return;}
-    state.module=key;state.moduleSection='';
-  } else {
-    if(!modules[state.module].sections.includes(sectionButton.dataset.moduleSection))return;
-    state.moduleSection=sectionButton.dataset.moduleSection;
-  }
+  if(moduleButton){state.module=moduleButton.dataset.module;state.moduleSection='';const mobile=$('#module-mobile > details');if(mobile)mobile.open=false;}
+  else state.moduleSection=sectionButton.dataset.moduleSection;
+  const mobileMenu=$('#module-mobile > details');if(mobileMenu)mobileMenu.open=false;
   renderModules();rememberView();
-  if(fromMobile)$('#module-mobile > details > summary')?.focus();
-  else if(moduleButton)$('#module-sidebar .module-tab.selected')?.focus();
-  else {const bar=$('#module-subtabs');const current=bar.querySelector('[aria-current=page]');if(current?.closest('details'))current.closest('details').querySelector('summary')?.focus();else current?.focus();}
 });
 function rememberView() {
   if(state.module==='cash'){

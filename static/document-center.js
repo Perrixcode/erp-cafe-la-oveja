@@ -32,7 +32,7 @@ window.OvejaDocuments=(()=>{
       if(!sections.length){const initial=await api(base);if(token!==generation||state.module!=='documents')return;sections=initial.sections;manager=initial.can_manage;}
       modules.documents.sections=sections.map(s=>s.name);
       if(!modules.documents.sections.includes(state.moduleSection))state.moduleSection=sections[0]?.name||'Salón';
-      renderModuleSections(modules.documents);
+      $('#module-subtabs').innerHTML=sections.map(s=>`<button class="${s.name===state.moduleSection?'selected':''}" data-module-section="${e(s.name)}" aria-pressed="${s.name===state.moduleSection}">${e(s.name)}</button>`).join('');
       const params=new URLSearchParams({section:chosenSection()||'',q:query,state:filter,page:String(page)});
       const data=await api(base+'?'+params);if(token!==generation||state.module!=='documents')return;
       manager=data.can_manage;loaded=true;

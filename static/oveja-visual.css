@@ -1,0 +1,108 @@
+/* Oveja · theme approved 2026-12. Loaded last on ERP and cashier shell pages.
+   Visual-only: no selectors that change workflow, permission or status visibility. */
+:root[data-oveja-style="azul"] {
+  --ink:#172d48;--muted:#506477;--paper:#eaf0f5;--surface:#fff;--line:#d8e2e9;
+  --sidebar:#fff;--rail:#f4f7fa;--olive:#b8471f;--olive-soft:#fff0e7;--caramel:#b8471f;
+  --radius:5px;--shadow:0 1px 2px #172d480e;--control-height:34px;--sidebar-width:276px;
+  --ready:#28694b;--ready-bg:#e6f4ec;--danger:#9b3329;--danger-bg:#fbeae6;
+  --done:#465970;--done-bg:#eaf0f6;--amber:#765416;--amber-bg:#fff4d9;
+}
+html[data-oveja-style="azul"],html[data-oveja-style="azul"] body{background:var(--paper);color:var(--ink)}
+html[data-oveja-style] h1,html[data-oveja-style] h2,html[data-oveja-style] h3{color:var(--ink)}
+html[data-oveja-style] :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #32638e;outline-offset:2px}
+html[data-oveja-style] .sidebar{width:var(--sidebar-width);background:#fff;border-color:var(--line)}
+html[data-oveja-style] .workspace{margin-left:var(--sidebar-width)}
+html[data-oveja-style] .module-sidebar{grid-template-columns:58px minmax(0,1fr)}
+html[data-oveja-style] .navigation-rail{background:var(--rail);border-color:var(--line)}
+html[data-oveja-style] .navigation-context{background:#fff;padding:18px 10px}
+html[data-oveja-style] .context-brand{color:var(--ink);font-size:23px;padding:0 8px 12px}
+html[data-oveja-style] .context-caption{color:var(--ink);font-size:12px;padding:12px 8px 8px}
+html[data-oveja-style] .rail-button{color:#506477;border-radius:5px}
+html[data-oveja-style] .rail-button:hover{background:#e6eff7}
+html[data-oveja-style] .rail-button[aria-pressed=true]{background:var(--olive-soft);color:var(--olive);box-shadow:inset 2px 0 var(--olive)}
+html[data-oveja-style] .module-sidebar .module-tab{color:var(--ink);min-height:36px;padding:7px 8px}
+html[data-oveja-style] .module-sidebar .module-tab.selected,
+html[data-oveja-style] .context-sections button[aria-current=page],
+html[data-oveja-style] .module-mobile .module-tab.selected{background:var(--olive-soft);color:var(--olive);box-shadow:inset 2px 0 var(--olive)}
+html[data-oveja-style] .context-sections{border-color:var(--line);gap:2px}
+html[data-oveja-style] .context-sections button{min-height:30px;padding:6px 8px}
+html[data-oveja-style] .topbar{background:#fff;border-color:var(--line);height:60px}
+html[data-oveja-style] .breadcrumb strong{color:var(--ink)}
+html[data-oveja-style] .account-summary,
+html[data-oveja-style] .notification-bell{color:var(--ink)}
+html[data-oveja-style] .notification-badge{background:var(--olive)}
+html[data-oveja-style] #main{padding:22px 26px 34px}
+html[data-oveja-style] .page-heading h1,
+html[data-oveja-style] .module-placeholder h1,
+html[data-oveja-style] body[data-workspace=suppliers] #module-title{font-size:26px;font-weight:750;letter-spacing:-.35px}
+html[data-oveja-style] .module-subtitle,
+html[data-oveja-style] .hint,
+html[data-oveja-style] .page-heading p{color:var(--muted)}
+html[data-oveja-style] .button,
+html[data-oveja-style] body[data-workspace=suppliers] .button{border-radius:4px;min-height:34px;box-shadow:none;text-transform:none;letter-spacing:normal}
+html[data-oveja-style] :is(.button.primary,.ap-button.primary,.v2-primary,.cl-primary),
+html[data-oveja-style] body[data-workspace=suppliers] .button.primary,
+html[data-oveja-style] body.oveja-bag main form>button[type=submit]{background:#b8471f;border-color:#b8471f;color:#fff}
+html[data-oveja-style] :is(.button.primary,.ap-button.primary,.v2-primary,.cl-primary):hover,
+html[data-oveja-style] body[data-workspace=suppliers] .button.primary:hover{background:#973918;border-color:#973918}
+html[data-oveja-style] :is(.button.secondary,.button.subtle,.icon-button),
+html[data-oveja-style] body[data-workspace=suppliers] .button.secondary{background:#fff;color:var(--ink);border-color:#cbd8e3}
+html[data-oveja-style] :is(.button.secondary,.button.subtle,.icon-button):hover,
+html[data-oveja-style] body[data-workspace=suppliers] .button.secondary:hover{background:#eef4fa}
+html[data-oveja-style] .text-button{color:#284f75}
+html[data-oveja-style] :is(input,select,textarea){accent-color:var(--olive)}
+html[data-oveja-style] :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+html[data-oveja-style] body[data-workspace=suppliers] .field :is(input,select){border-color:#cad7e2;border-radius:4px;color:var(--ink)}
+html[data-oveja-style] :is(.ap-toolbar,.period-toolbar,.filters,.transfer-filters,.delivery-filter,.tasks-toolbar){background:#fff;border-color:var(--line);border-radius:5px}
+html[data-oveja-style] :is(.module-subtabs,.workflow-tabs,.sd-detail-tabs){border-color:var(--line)}
+html[data-oveja-style] :is(.module-subtabs,.workflow-tabs,.sd-detail-tabs) button:is(.selected,[aria-pressed=true]){color:var(--olive);border-bottom-color:var(--olive)}
+html[data-oveja-style] :is(.orders-panel,.summary-panel,.metric,.home-metric,.home-panel,.home-orders,.home-health,
+  .delivery-total,.delivery-context,.review-stat,.review-report,.analytics-panel,.stock-panel,.catalog-panel,.production-panel,
+  .tasks-panel,.tasks-card,.ap-card,.ap-table-wrap,.ap-stats article,.cc-card,.cc-panel,.cc-table-wrap,.cl-panel,.cl-table-wrap,
+  .cash-bag-card,.v2-card,.pc-card,.dc-card,.ft-preview){background:#fff;border-color:var(--line);border-radius:5px;box-shadow:var(--shadow)}
+html[data-oveja-style] :is(.metric,.ap-stats article,.home-metric) strong{font-variant-numeric:tabular-nums}
+html[data-oveja-style] .metric-icon{background:#e8eff7;color:#244b73;border-radius:5px}
+html[data-oveja-style] :is(table,.agenda-table,.ap-table,.cc-table,.cl-source-table,.sd-table){border-color:var(--line)}
+html[data-oveja-style] table thead th,
+html[data-oveja-style] body[data-workspace=suppliers] .ap-table thead th{background:#f2f6fa;color:#486075;border-color:var(--line)}
+html[data-oveja-style] table tbody td{border-color:var(--line)}
+html[data-oveja-style] :is(.agenda-table,.ap-table,.chat-table) tbody tr:nth-child(even){background:#fafcfe}
+html[data-oveja-style] :is(.agenda-table,.ap-table,.chat-table) tbody tr:hover,
+html[data-oveja-style] body[data-workspace=suppliers] .ap-table tbody tr:hover{background:#edf4fa}
+html[data-oveja-style] :is(dialog,.modal,.notification-popup,.sd-side-panel){background:#fff;color:var(--ink);border-color:var(--line);border-radius:7px}
+html[data-oveja-style] dialog::backdrop{background:#172d4866}
+html[data-oveja-style] :is(.modal-header,.dc-dialog-head,.cl-section-head,.pr-header,.ft-header){border-color:var(--line)}
+html[data-oveja-style] :is(.receipt-preview,.pr-preview,.review-pdf,.dc-preview,.dc-local-preview,.ft-preview,.cl-preview-banner,
+  .image-preview,.v2-previews){border-color:var(--line);border-radius:5px;background:#f5f8fb}
+html[data-oveja-style] :is(.receipt-preview,.review-pdf,.dc-preview,.pr-preview) iframe,
+html[data-oveja-style] iframe:is(.receipt-preview,.review-pdf,.dc-preview,.pr-preview){background:#fff;border:1px solid var(--line);border-radius:4px}
+html[data-oveja-style] .access-intro{background:#203b5b;color:#fff}
+html[data-oveja-style] .access-intro :is(h1,.eyebrow,p,small),html[data-oveja-style] .access-brand{color:#fff}
+html[data-oveja-style] .access-panel{background:#fff}
+html[data-oveja-style] body.oveja-bag main{background:transparent}
+html[data-oveja-style] body.oveja-bag :is(section.card,article.card,form.card){background:#fff;border-color:var(--line);border-radius:6px}
+html[data-oveja-style] body.oveja-bag .eyebrow{color:#365779}
+html[data-oveja-style] body[data-workspace=suppliers] .ap-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+html[data-oveja-style] body[data-workspace=suppliers] .ap-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+html[data-oveja-style] body[data-workspace=suppliers] .ap-stats{gap:0;border:1px solid var(--line);background:#fff;border-radius:5px}
+html[data-oveja-style] body[data-workspace=suppliers] .ap-stats article{border:0;border-radius:0;border-right:1px solid var(--line);box-shadow:none;background:transparent}
+html[data-oveja-style] body[data-workspace=suppliers] .ap-stats article:last-child{border-right:0}
+/* The host owns the page H1; visually suppress the duplicate, never remove it from accessibility. */
+html[data-oveja-style] body[data-workspace=suppliers] #module-placeholder:has(.ap-heading) > :is(#module-title,.module-subtitle){
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap;overflow:hidden;padding:0;margin:0
+}
+@media(max-width:1000px){
+  html[data-oveja-style] .workspace{margin-left:0}
+  html[data-oveja-style] #main{padding:18px 16px 28px}
+  html[data-oveja-style] .topbar{height:54px}
+  html[data-oveja-style] body[data-workspace=suppliers] .ap-stats article:nth-child(2n){border-right:0}
+}
+@media(max-width:620px){
+  html[data-oveja-style] :is(.module-placeholder h1,.page-heading h1),
+  html[data-oveja-style] body[data-workspace=suppliers] #module-title{font-size:23px}
+  html[data-oveja-style] .module-subtabs{padding-bottom:2px}
+}
+@media print{
+  html[data-oveja-style],html[data-oveja-style] body{background:#fff}
+  html[data-oveja-style] .workspace{margin:0}
+}

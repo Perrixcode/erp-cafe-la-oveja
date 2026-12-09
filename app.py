@@ -373,6 +373,7 @@ def handler_for(store, data_root=None, public_origin=None, transport=BaseHTTPReq
                 assets['/procurement.css'] = ('procurement.css', 'text/css')
                 assets['/workspace.css'] = ('workspace.css', 'text/css')
                 assets['/design-system.css'] = ('design-system.css', 'text/css')
+                assets['/oveja-visual.css'] = ('oveja-visual.css', 'text/css')
                 assets['/loading-state.js'] = ('loading-state.js', 'text/javascript')
                 assets['/document-center.js'] = ('document-center.js', 'text/javascript')
                 assets['/document-center.css'] = ('document-center.css', 'text/css')
