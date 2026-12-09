@@ -7,12 +7,29 @@ from uuid import uuid4
 from unittest.mock import patch
 from erp import payables as ap,supplier_account as account,supplier_finance_pdf as pdf,payable_reports as reports
 from erp.domain import DomainError
-import test_joint_payment as fixture
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from erp.store import Store
+from test_payables import PDF
 
 class PaymentExcessTests(unittest.TestCase):
-    setUp=fixture.JointPaymentTests.setUp
-    command=fixture.JointPaymentTests.command
-    snapshot=fixture.JointPaymentTests.snapshot
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.store = Store(Path(temp.name) / 'erp.sqlite3')
+        self.supplier = self.command('supplier', {'name': 'Proveedor ficticio de prueba'})
+        self.rows = [self.command('invoice', dict(supplier_id=self.supplier['id'], document_type='invoice',
+                     folio=folio, issued_on='2026-01-01', amount=amount, condition='credit'))
+                     for folio, amount in [('801', 100), ('802', 100), ('803', 200)]]
+        self.proof = PDF
+
+    def command(self, action, data, target=None):
+        return ap.execute(self.store, action, dict(data, request_id=str(uuid4())), 'QA', target)
+
+    def snapshot(self):
+        with self.store.connect() as db:
+            return tuple(db.iterdump())
+
     def body(self,total=450,rows=None):
         rows=self.rows if rows is None else rows
         remaining=total;apps=[]
