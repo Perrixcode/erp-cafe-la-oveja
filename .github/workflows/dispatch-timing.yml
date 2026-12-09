@@ -1,15 +1,5 @@
-name: Dispatch timing
-on:
-  pull_request:
-    paths:
-      - 'erp/delivery_dispatch.py'
-      - 'erp/toteat_inbox.py'
-      - 'static/index.html'
-      - 'tests/test_toteat_inbox.py'
-      - 'app.py'
-      - 'static/delivery.js'
-      - 'tests/test_delivery_dispatch.py'
-      - '.github/workflows/dispatch-timing.yml'
+name: ERP regression tests
+on: pull_request
 permissions:
   contents: read
 jobs:
