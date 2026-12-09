@@ -73,7 +73,7 @@ class CashBagsTests(unittest.TestCase):
 
     def test_pdf_failure_does_not_allocate_another_batch(self):
         batch,body=self.create(4)
-        with patch('reportlab.pdfgen.canvas.Canvas',side_effect=RuntimeError('Fallo ficticio')):
+        with patch('reportlab.pdfgen.canvas.Canvas.save',side_effect=RuntimeError('Fallo ficticio')):
             with self.assertRaises(RuntimeError):labels_pdf(batch)
         replay=bags.execute(self.store,'create',body,PARTNER,ORIGIN)
         self.assertEqual(replay['batch_id'],batch['id'])
