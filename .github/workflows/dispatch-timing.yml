@@ -4,6 +4,8 @@ on:
     paths:
       - 'erp/delivery_dispatch.py'
       - 'erp/toteat_inbox.py'
+      - 'static/index.html'
+      - 'tests/test_toteat_inbox.py'
       - 'app.py'
       - 'static/delivery.js'
       - 'tests/test_delivery_dispatch.py'
@@ -20,5 +22,4 @@ jobs:
           python-version: '3.12'
       - run: python3 -m pip install -r requirements-server.txt
       - run: node --check static/delivery.js
-      - run: python3 -m unittest discover -s tests -p test_delivery_dispatch.py -v
-      - run: python3 -m unittest discover -s tests -p test_toteat_inbox.py -v
+      - run: python3 -m unittest discover -s tests -v
