@@ -1,0 +1,20 @@
+name: Dispatch timing
+on:
+  pull_request:
+    paths:
+      - 'erp/delivery_dispatch.py'
+      - 'erp/toteat_inbox.py'
+      - 'app.py'
+      - 'static/delivery.js'
+      - 'tests/test_delivery_dispatch.py'
+      - '.github/workflows/dispatch-timing.yml'
+permissions:
+  contents: read
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check static/delivery.js
+      - run: python3 -m unittest discover -s tests -p test_delivery_dispatch.py -v
+      - run: python3 -m unittest discover -s tests -p test_toteat_inbox.py -v
