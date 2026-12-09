@@ -104,7 +104,7 @@ class InboxTests(unittest.TestCase):
         self.inbox.apply(payload(),SCOPE,{9001})
         with closing(sqlite3.connect(self.path)) as db:
             tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        self.assertEqual(tables,{'received_orders','received_history','reader_status','received_sales_comments','received_sales_state','received_state_history'})
+        self.assertEqual(tables,{'received_orders','received_history','reader_status','received_sales_comments','received_sales_state','received_state_history','dispatch_open_sources'})
     def test_http_inbox_isolated_from_main_instance_and_operational_orders(self):
         path=Path(self.temp.name)/'toteat-reader.sqlite3'
         Inbox(path).apply(payload(),SCOPE,{9001})
