@@ -1,8 +1,11 @@
 import unittest,json,base64
 from uuid import uuid4
 from urllib.error import HTTPError
-import test_joint_payment_http as fixture
-class PaymentExcessHTTPTests(fixture.JointPaymentHTTPTests):
+import test_supplier_account_http as fixture
+class PaymentExcessHTTPTests(unittest.TestCase):
+    setUp = fixture.SupplierAccountHTTPTests.setUp
+    stop = fixture.SupplierAccountHTTPTests.stop
+    post = fixture.SupplierAccountHTTPTests.post
     path='/api/suppliers/account-invoice-payments'
     def body(self):
         return dict(request_id=str(uuid4()),supplier_id=self.supplier['id'],amount=12000,occurred_on='2026-01-02',method='transfer',confirmed=True,actor='forged',
