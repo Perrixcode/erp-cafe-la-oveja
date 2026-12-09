@@ -191,7 +191,7 @@ class PaymentProposalTests(unittest.TestCase):
         value=self.preview()
         self.assertEqual(value['proposed_total'],0)
         self.assertTrue(all('credit' in r['reasons'] for r in value['excluded']))
-        self.command('account_apply',dict(version=1,applications=[dict(invoice_id=self.first['id'],version=1,amount=2000)]),payment['id'])
+        self.command('account_apply',dict(version=1,confirmed=True,applications=[dict(invoice_id=self.first['id'],version=1,amount=2000)]),payment['id'])
         self.assertEqual(self.preview()['candidates'][0]['balance'],8000)
 
     def test_applied_note_reduces_proposal_without_becoming_a_payment(self):
