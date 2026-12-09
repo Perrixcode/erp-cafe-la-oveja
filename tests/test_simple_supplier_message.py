@@ -1,5 +1,5 @@
 from pathlib import Path
-import importlib.util,unittest
+import json,unittest
 from unittest.mock import patch
 import test_payables as support
 from erp import payables as ap
@@ -24,11 +24,11 @@ class SimpleMessageTests(unittest.TestCase):
   result=self.message([r['id']]);self.assertEqual(result['total'],3500);self.assertEqual(result['simple_text'],'Proveedor ficticio QA - $3.500 - 30/01/2026');self.assertNotIn('9.999',result['simple_text']);self.assertEqual(result['count'],1)
   self.assertEqual(result['messages'][0]['total'],3500)
  def test_detailed_message_fields_identical_to_unmodified_baseline_and_readonly(self):
-  path=Path(__file__).resolve().parents[3]/'control-efectivo/source/erp/payables.py';spec=importlib.util.spec_from_file_location('baseline_message',path);old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
+  expected=json.loads((Path(__file__).parent/'fixtures/detailed-supplier-message.json').read_text(encoding='utf-8'))
   row=self.current();body=dict(items=[dict(id=row['id'],version=row['version'])],week_start='2026-10-16')
   with self.store.connect() as db:before=list(db.iterdump())
-  with patch.object(ap,'local_day',return_value='2026-10-16'),patch.object(old,'local_day',return_value='2026-10-16'):
-   expected=old.message(self.store,body);actual=ap.message(self.store,body)
+  with patch.object(ap,'local_day',return_value='2026-10-16'):
+   actual=ap.message(self.store,body)
   self.assertEqual({k:actual[k] for k in expected},expected)
   with self.store.connect() as db:self.assertEqual(list(db.iterdump()),before)
  def test_stale_and_duplicate_selection_still_rejected(self):
